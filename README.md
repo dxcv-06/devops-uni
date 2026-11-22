@@ -96,6 +96,17 @@ docker build -t devops-lab3-ci .
 docker run --rm -p 5000:5000 devops-lab3-ci
 ```
 
+Результат перевірки (образ `devops-lab3-ci`, 198 МБ):
+
+```
+$ curl http://localhost:5000/health
+{"status":"ok"}
+$ curl "http://localhost:5000/api/convert?celsius=100"
+{"celsius":100.0,"fahrenheit":212.0}
+$ docker exec <container> whoami
+appuser
+```
+
 ## CI-сценарій `.github/workflows/sample-ci.yml`
 
 Запускається при `push` і `pull_request` у гілку `main`, а також вручну (`workflow_dispatch`).
