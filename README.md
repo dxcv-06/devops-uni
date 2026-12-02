@@ -5,6 +5,7 @@
 | Робота | Тека | Тема |
 |---|---|---|
 | ЛБ1 | [`lab1-bash/`](lab1-bash/) | автоматизація за допомогою bash |
+| ЛБ2 | [`lab2-ansible/`](lab2-ansible/) | налаштування локальної ОС Linux за допомогою Ansible |
 | ЛБ3 | [`lab3-ci/`](lab3-ci/) | Continuous Integration на прикладі GitHub Actions |
 
 Кожна робота має власний `README.md` з описом, запуском і результатами перевірки.
