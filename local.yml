@@ -62,3 +62,30 @@
       community.general.locale_gen:
         name: "{{ system_locale }}"
         state: present
+
+    # --- 5.2. Пакети -------------------------------------------------------
+    - name: Оновити систему (safe upgrade)
+      become: true
+      ansible.builtin.apt:
+        upgrade: safe
+        update_cache: true
+        cache_valid_time: 3600
+
+    - name: Встановити базові пакети
+      become: true
+      ansible.builtin.apt:
+        name: "{{ base_packages }}"
+        state: present
+
+    - name: Видалити непотрібні пакети
+      become: true
+      ansible.builtin.apt:
+        name: "{{ removed_packages }}"
+        state: absent
+
+    - name: Увімкнути та запустити unattended-upgrades
+      become: true
+      ansible.builtin.service:
+        name: unattended-upgrades
+        enabled: true
+        state: started
