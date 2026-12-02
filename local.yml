@@ -113,3 +113,76 @@
     - name: Показати публічний ключ
       ansible.builtin.debug:
         msg: "{{ ssh_key.public_key }} {{ ssh_key.comment }}"
+
+    # --- 5.4. Локальний вебсервер для розробки -----------------------------
+    - name: Встановити nginx
+      become: true
+      ansible.builtin.apt:
+        name: nginx
+        state: present
+
+    - name: Вимкнути сайт за замовчуванням
+      become: true
+      ansible.builtin.file:
+        path: /etc/nginx/sites-enabled/default
+        state: absent
+      notify: Reload nginx
+
+    - name: Створити каталог сайту (власник - користувач)
+      become: true
+      ansible.builtin.file:
+        path: "{{ nginx_dev_root }}"
+        state: directory
+        owner: "{{ local_user }}"
+        group: "{{ local_user }}"
+        mode: "0755"
+
+    - name: Розгорнути конфігурацію сайту dev
+      become: true
+      ansible.builtin.template:
+        src: nginx_dev.conf.j2
+        dest: /etc/nginx/sites-available/dev
+        mode: "0644"
+      notify: Reload nginx
+
+    - name: Увімкнути сайт dev
+      become: true
+      ansible.builtin.file:
+        src: /etc/nginx/sites-available/dev
+        dest: /etc/nginx/sites-enabled/dev
+        state: link
+      notify: Reload nginx
+
+    - name: Розгорнути сторінку з шаблону
+      ansible.builtin.template:
+        src: index.html.j2
+        dest: "{{ nginx_dev_root }}/index.html"
+        mode: "0644"
+
+    - name: Переконатися, що nginx увімкнений і запущений
+      become: true
+      ansible.builtin.service:
+        name: nginx
+        enabled: true
+        state: started
+
+    - name: Застосувати зміни конфігурації nginx до перевірки
+      ansible.builtin.meta: flush_handlers
+
+    - name: Перевірити сторінку (код 200)
+      ansible.builtin.uri:
+        url: "http://127.0.0.1:{{ nginx_dev_port }}/"
+        status_code: 200
+        return_content: true
+      register: dev_page
+
+    - name: Показати заголовок сторінки
+      ansible.builtin.debug:
+        msg: "{{ dev_page.content | regex_search('<h1>.*</h1>') }}"
+
+  handlers:
+    - name: Reload nginx
+      become: true
+      ansible.builtin.service:
+        name: nginx
+        state: reloaded
