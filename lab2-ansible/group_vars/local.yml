@@ -1,0 +1,40 @@
+---
+student_name: "Ткачов Данило, ІСТ-23-1"
+local_user: "{{ lookup('env', 'USER') }}"
+local_home: "{{ lookup('env', 'HOME') }}"
+
+workstation_hostname: ws-tkachov
+timezone: Europe/Kyiv
+system_locale: uk_UA.UTF-8
+
+base_packages:
+  - htop
+  - curl
+  - git
+  - vim
+  - tree
+  - build-essential
+  - python3-venv
+  - unattended-upgrades
+removed_packages:
+  - telnet
+  - ftp
+
+dev_dirs:
+  - projects
+  - bin
+  - backups
+
+shell_aliases:
+  - { name: ll, command: "ls -alF" }
+  - { name: gs, command: "git status" }
+  - { name: update, command: "sudo apt update && sudo apt upgrade" }
+
+git_user_name: "Danylo Tkachov"
+git_user_email: "danylo.tkachov@proton.me"
+
+nginx_dev_port: 8080
+nginx_dev_root: /var/www/dev
+
+# кількість архівів, які зберігає backup-home.sh
+backup_keep: 7

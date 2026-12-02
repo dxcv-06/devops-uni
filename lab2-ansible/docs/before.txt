@@ -1,0 +1,17 @@
+ Static hostname: dxcv
+       Icon name: computer-container
+         Chassis: container ☐
+      Machine ID: 090f035128204732ab27414337f672c6
+         Boot ID: 945bed929d6d46e89e0cec595659a421
+  Virtualization: wsl
+Operating System: Ubuntu 24.04.5 LTS
+          Kernel: Linux 6.18.58.1-microsoft-standard-WSL2
+    Architecture: x86-64
+               Local time: Wed 2026-12-02 19:20:06 UTC
+           Universal time: Wed 2026-12-02 19:20:06 UTC
+                 RTC time: Wed 2026-12-02 19:20:06
+                Time zone: Etc/UTC (UTC, +0000)
+System clock synchronized: yes
+              NTP service: active
+          RTC in local TZ: no
+sudo: ufw: command not found

@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+# {{ ansible_managed }}
+# Архівує ~/projects у ~/backups і залишає {{ backup_keep }} останніх архівів.
+set -euo pipefail
+
+SRC="{{ local_home }}/projects"
+DEST="{{ local_home }}/backups"
+STAMP="$(date +%Y-%m-%d_%H-%M)"
+
+mkdir -p "$DEST"
+tar -czf "$DEST/projects_${STAMP}.tar.gz" -C "$(dirname "$SRC")" "$(basename "$SRC")"
+ls -1t "$DEST"/projects_*.tar.gz | tail -n +$(({{ backup_keep }} + 1)) | xargs -r rm --
+echo "Backup: $DEST/projects_${STAMP}.tar.gz"

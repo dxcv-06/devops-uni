@@ -1,0 +1,248 @@
+---
+- name: Налаштування локальної робочої станції
+  hosts: local
+
+  tasks:
+    # --- Розділ 4: перший playbook ---------------------------------------
+    - name: Встановити базові утиліти
+      become: true
+      ansible.builtin.apt:
+        name:
+          - htop
+          - curl
+          - git
+          - vim
+        state: present
+        update_cache: true
+        cache_valid_time: 3600
+
+    - name: Створити каталог для проєктів
+      ansible.builtin.file:
+        path: "{{ local_home }}/projects"
+        state: directory
+        mode: "0755"
+
+    - name: Показати, від чиїх імені працює Ansible
+      ansible.builtin.debug:
+        msg: "Користувач: {{ local_user }}, домашній каталог: {{ local_home }}"
+
+    # --- 5.1. Ім'я хоста, часовий пояс, локаль -----------------------------
+    - name: Встановити ім'я хоста
+      become: true
+      ansible.builtin.hostname:
+        name: "{{ workstation_hostname }}"
+
+    - name: Додати ім'я хоста в /etc/hosts для 127.0.1.1
+      become: true
+      ansible.builtin.lineinfile:
+        path: /etc/hosts
+        regexp: '^127\.0\.1\.1\s'
+        line: "127.0.1.1 {{ workstation_hostname }}"
+
+    - name: Зберегти ім'я хоста після перезапуску WSL (/etc/wsl.conf)
+      become: true
+      community.general.ini_file:
+        path: /etc/wsl.conf
+        section: network
+        option: "{{ item.option }}"
+        value: "{{ item.value }}"
+        mode: "0644"
+      loop:
+        - { option: hostname, value: "{{ workstation_hostname }}" }
+        - { option: generateHosts, value: "false" }
+      when: "'microsoft' in ansible_facts['kernel']"
+
+    - name: Встановити часовий пояс
+      become: true
+      community.general.timezone:
+        name: "{{ timezone }}"
+
+    - name: Згенерувати локаль
+      become: true
+      community.general.locale_gen:
+        name: "{{ system_locale }}"
+        state: present
+
+    # --- 5.2. Пакети -------------------------------------------------------
+    - name: Оновити систему (safe upgrade)
+      become: true
+      ansible.builtin.apt:
+        upgrade: safe
+        update_cache: true
+        cache_valid_time: 3600
+
+    - name: Встановити базові пакети
+      become: true
+      ansible.builtin.apt:
+        name: "{{ base_packages }}"
+        state: present
+
+    - name: Видалити непотрібні пакети
+      become: true
+      ansible.builtin.apt:
+        name: "{{ removed_packages }}"
+        state: absent
+
+    - name: Увімкнути та запустити unattended-upgrades
+      become: true
+      ansible.builtin.service:
+        name: unattended-upgrades
+        enabled: true
+        state: started
+
+    # --- 5.3. SSH-ключ користувача -----------------------------------------
+    - name: Створити ~/.ssh з правами 0700
+      ansible.builtin.file:
+        path: "{{ local_home }}/.ssh"
+        state: directory
+        mode: "0700"
+
+    - name: Згенерувати ключ ed25519 (наявний ключ не перезаписується)
+      community.crypto.openssh_keypair:
+        path: "{{ local_home }}/.ssh/id_ed25519"
+        type: ed25519
+        comment: "{{ local_user }}@{{ workstation_hostname }}"
+      register: ssh_key
+
+    - name: Розгорнути ~/.ssh/config з шаблону
+      ansible.builtin.template:
+        src: ssh_config.j2
+        dest: "{{ local_home }}/.ssh/config"
+        mode: "0600"
+
+    - name: Показати публічний ключ
+      ansible.builtin.debug:
+        msg: "{{ ssh_key.public_key }} {{ ssh_key.comment }}"
+
+    # --- 5.4. Локальний вебсервер для розробки -----------------------------
+    - name: Встановити nginx
+      become: true
+      ansible.builtin.apt:
+        name: nginx
+        state: present
+
+    - name: Вимкнути сайт за замовчуванням
+      become: true
+      ansible.builtin.file:
+        path: /etc/nginx/sites-enabled/default
+        state: absent
+      notify: Reload nginx
+
+    - name: Створити каталог сайту (власник - користувач)
+      become: true
+      ansible.builtin.file:
+        path: "{{ nginx_dev_root }}"
+        state: directory
+        owner: "{{ local_user }}"
+        group: "{{ local_user }}"
+        mode: "0755"
+
+    - name: Розгорнути конфігурацію сайту dev
+      become: true
+      ansible.builtin.template:
+        src: nginx_dev.conf.j2
+        dest: /etc/nginx/sites-available/dev
+        mode: "0644"
+      notify: Reload nginx
+
+    - name: Увімкнути сайт dev
+      become: true
+      ansible.builtin.file:
+        src: /etc/nginx/sites-available/dev
+        dest: /etc/nginx/sites-enabled/dev
+        state: link
+      notify: Reload nginx
+
+    - name: Розгорнути сторінку з шаблону
+      ansible.builtin.template:
+        src: index.html.j2
+        dest: "{{ nginx_dev_root }}/index.html"
+        mode: "0644"
+
+    - name: Переконатися, що nginx увімкнений і запущений
+      become: true
+      ansible.builtin.service:
+        name: nginx
+        enabled: true
+        state: started
+
+    - name: Застосувати зміни конфігурації nginx до перевірки
+      ansible.builtin.meta: flush_handlers
+
+    - name: Перевірити сторінку (код 200)
+      ansible.builtin.uri:
+        url: "http://127.0.0.1:{{ nginx_dev_port }}/"
+        status_code: 200
+        return_content: true
+      register: dev_page
+
+    - name: Показати заголовок сторінки
+      ansible.builtin.debug:
+        msg: "{{ dev_page.content | regex_search('<h1>.*</h1>') }}"
+
+    # --- 5.5. Каталоги розробника і git ------------------------------------
+    - name: Створити каталоги розробника
+      ansible.builtin.file:
+        path: "{{ local_home }}/{{ item }}"
+        state: directory
+        mode: "0755"
+      loop: "{{ dev_dirs }}"
+
+    - name: Налаштувати git (ім'я, пошта, гілка за замовчуванням)
+      community.general.git_config:
+        name: "{{ item.name }}"
+        value: "{{ item.value }}"
+        scope: global
+      loop:
+        - { name: user.name, value: "{{ git_user_name }}" }
+        - { name: user.email, value: "{{ git_user_email }}" }
+        - { name: init.defaultBranch, value: main }
+
+    # --- 5.6. Аліаси оболонки ---------------------------------------------
+    - name: Розгорнути ~/.bash_aliases з шаблону
+      ansible.builtin.template:
+        src: bash_aliases.j2
+        dest: "{{ local_home }}/.bash_aliases"
+        mode: "0644"
+
+    # --- 5.7. Резервне копіювання ------------------------------------------
+    - name: Розгорнути скрипт бекапу ~/bin/backup-home.sh
+      ansible.builtin.template:
+        src: backup-home.sh.j2
+        dest: "{{ local_home }}/bin/backup-home.sh"
+        mode: "0755"
+
+    - name: Щоденний запуск бекапу о 18:00 (cron)
+      ansible.builtin.cron:
+        name: backup-home
+        minute: "0"
+        hour: "18"
+        job: "{{ local_home }}/bin/backup-home.sh >> {{ local_home }}/backups/backup.log 2>&1"
+
+    # --- 5.8. Файрвол ufw ---------------------------------------------------
+    - name: Встановити ufw
+      become: true
+      ansible.builtin.apt:
+        name: ufw
+        state: present
+
+    - name: Політики за замовчуванням (вхідні - заборонити, вихідні - дозволити)
+      become: true
+      community.general.ufw:
+        direction: "{{ item.direction }}"
+        default: "{{ item.policy }}"
+      loop:
+        - { direction: incoming, policy: deny }
+        - { direction: outgoing, policy: allow }
+
+    - name: Увімкнути ufw
+      become: true
+      community.general.ufw:
+        state: enabled
+
+  handlers:
+    - name: Reload nginx
+      become: true
+      ansible.builtin.service:
+        name: nginx
+        state: reloaded
