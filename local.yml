@@ -219,6 +219,27 @@
         hour: "18"
         job: "{{ local_home }}/bin/backup-home.sh >> {{ local_home }}/backups/backup.log 2>&1"
 
+    # --- 5.8. Файрвол ufw ---------------------------------------------------
+    - name: Встановити ufw
+      become: true
+      ansible.builtin.apt:
+        name: ufw
+        state: present
+
+    - name: Політики за замовчуванням (вхідні - заборонити, вихідні - дозволити)
+      become: true
+      community.general.ufw:
+        direction: "{{ item.direction }}"
+        default: "{{ item.policy }}"
+      loop:
+        - { direction: incoming, policy: deny }
+        - { direction: outgoing, policy: allow }
+
+    - name: Увімкнути ufw
+      become: true
+      community.general.ufw:
+        state: enabled
+
   handlers:
     - name: Reload nginx
       become: true
