@@ -180,6 +180,45 @@
       ansible.builtin.debug:
         msg: "{{ dev_page.content | regex_search('<h1>.*</h1>') }}"
 
+    # --- 5.5. Каталоги розробника і git ------------------------------------
+    - name: Створити каталоги розробника
+      ansible.builtin.file:
+        path: "{{ local_home }}/{{ item }}"
+        state: directory
+        mode: "0755"
+      loop: "{{ dev_dirs }}"
+
+    - name: Налаштувати git (ім'я, пошта, гілка за замовчуванням)
+      community.general.git_config:
+        name: "{{ item.name }}"
+        value: "{{ item.value }}"
+        scope: global
+      loop:
+        - { name: user.name, value: "{{ git_user_name }}" }
+        - { name: user.email, value: "{{ git_user_email }}" }
+        - { name: init.defaultBranch, value: main }
+
+    # --- 5.6. Аліаси оболонки ---------------------------------------------
+    - name: Розгорнути ~/.bash_aliases з шаблону
+      ansible.builtin.template:
+        src: bash_aliases.j2
+        dest: "{{ local_home }}/.bash_aliases"
+        mode: "0644"
+
+    # --- 5.7. Резервне копіювання ------------------------------------------
+    - name: Розгорнути скрипт бекапу ~/bin/backup-home.sh
+      ansible.builtin.template:
+        src: backup-home.sh.j2
+        dest: "{{ local_home }}/bin/backup-home.sh"
+        mode: "0755"
+
+    - name: Щоденний запуск бекапу о 18:00 (cron)
+      ansible.builtin.cron:
+        name: backup-home
+        minute: "0"
+        hour: "18"
+        job: "{{ local_home }}/bin/backup-home.sh >> {{ local_home }}/backups/backup.log 2>&1"
+
   handlers:
     - name: Reload nginx
       become: true

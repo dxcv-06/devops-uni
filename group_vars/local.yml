@@ -35,3 +35,6 @@ git_user_email: "danylo.tkachov@proton.me"
 
 nginx_dev_port: 8080
 nginx_dev_root: /var/www/dev
+
+# кількість архівів, які зберігає backup-home.sh
+backup_keep: 7
