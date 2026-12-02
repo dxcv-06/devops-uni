@@ -1,0 +1,17 @@
+ Static hostname: ws-tkachov
+       Icon name: computer-container
+         Chassis: container ☐
+      Machine ID: 090f035128204732ab27414337f672c6
+         Boot ID: 9d424a577ff74718a9e38d05078c7dc6
+  Virtualization: wsl
+Operating System: Ubuntu 24.04.5 LTS
+          Kernel: Linux 6.18.58.1-microsoft-standard-WSL2
+    Architecture: x86-64
+               Local time: Wed 2026-12-02 21:29:04 EET
+           Universal time: Wed 2026-12-02 19:29:04 UTC
+                 RTC time: Wed 2026-12-02 19:29:04
+                Time zone: Europe/Kyiv (EET, +0200)
+System clock synchronized: yes
+              NTP service: active
+          RTC in local TZ: no
+Status: active
