@@ -1,16 +1,25 @@
-name: CI - test, build and push Docker image
+name: Lab 3 CI - test, build and push Docker image
 
 on:
   push:
     branches: [ "main" ]        # запуск при push у гілку main
+    paths:                      # лише якщо змінилась ЛБ3 або сам сценарій
+      - "lab3-ci/**"
+      - ".github/workflows/lab3-ci.yml"
   pull_request:
     branches: [ "main" ]        # для pull request лише тести, без push образу
+    paths:
+      - "lab3-ci/**"
+      - ".github/workflows/lab3-ci.yml"
   workflow_dispatch:            # ручний запуск з вкладки Actions
 
 jobs:
   # 1. Тести застосунку
   test:
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: lab3-ci   # код ЛБ3 лежить у підтеці репозиторію
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
@@ -47,7 +56,7 @@ jobs:
       - name: Build and push Docker image
         uses: docker/build-push-action@v7
         with:
-          context: .
+          context: lab3-ci
           push: true
           tags: |
             ${{ secrets.DOCKERHUB_USERNAME }}/devops-lab3-ci:latest

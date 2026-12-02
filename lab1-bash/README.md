@@ -14,8 +14,8 @@
 ## Запуск
 
 ```bash
-git clone <посилання на цей репозиторій>
-cd devops-lab1-bash
+git clone https://github.com/dxcv-06/devops-uni.git
+cd devops-uni/lab1-bash
 chmod +x *.sh        # дати права на виконання
 ./task1-disk-space.sh
 ```

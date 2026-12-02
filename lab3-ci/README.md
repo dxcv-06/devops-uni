@@ -19,7 +19,7 @@ Docker-образ і завантажує його на Docker Hub.
 | `requirements-dev.txt` | залежності для розробки і CI (requirements.txt + pytest) |
 | `Dockerfile` | опис Docker-образу |
 | `.dockerignore` | файли, які не потрапляють в образ |
-| `.github/workflows/sample-ci.yml` | CI-сценарій GitHub Actions |
+| [`../.github/workflows/lab3-ci.yml`](../.github/workflows/lab3-ci.yml) | CI-сценарій GitHub Actions (у корені репозиторію) |
 
 ## Застосунок
 
@@ -107,9 +107,11 @@ $ docker exec <container> whoami
 appuser
 ```
 
-## CI-сценарій `.github/workflows/sample-ci.yml`
+## CI-сценарій `.github/workflows/lab3-ci.yml`
 
 Запускається при `push` і `pull_request` у гілку `main`, а також вручну (`workflow_dispatch`).
+Сценарій лежить у корені репозиторію (GitHub запускає workflow лише з `.github/workflows/`), тому має фільтр `paths` — спрацьовує лише на зміни в `lab3-ci/` — і виконує команди в підтеці `lab3-ci` (`working-directory`, для Docker — `context: lab3-ci`).
+
 Складається з двох job:
 
 1. **`test`** — checkout коду, встановлення Python 3.12, встановлення залежностей
