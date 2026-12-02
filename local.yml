@@ -89,3 +89,27 @@
         name: unattended-upgrades
         enabled: true
         state: started
+
+    # --- 5.3. SSH-ключ користувача -----------------------------------------
+    - name: Створити ~/.ssh з правами 0700
+      ansible.builtin.file:
+        path: "{{ local_home }}/.ssh"
+        state: directory
+        mode: "0700"
+
+    - name: Згенерувати ключ ed25519 (наявний ключ не перезаписується)
+      community.crypto.openssh_keypair:
+        path: "{{ local_home }}/.ssh/id_ed25519"
+        type: ed25519
+        comment: "{{ local_user }}@{{ workstation_hostname }}"
+      register: ssh_key
+
+    - name: Розгорнути ~/.ssh/config з шаблону
+      ansible.builtin.template:
+        src: ssh_config.j2
+        dest: "{{ local_home }}/.ssh/config"
+        mode: "0600"
+
+    - name: Показати публічний ключ
+      ansible.builtin.debug:
+        msg: "{{ ssh_key.public_key }} {{ ssh_key.comment }}"
