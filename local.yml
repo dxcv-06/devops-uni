@@ -1,0 +1,28 @@
+---
+- name: Налаштування локальної робочої станції
+  hosts: local
+  vars:
+    local_user: "{{ lookup('env', 'USER') }}"
+    local_home: "{{ lookup('env', 'HOME') }}"
+  tasks:
+    - name: Встановити базові утиліти
+      become: true
+      ansible.builtin.apt:
+        name:
+          - htop
+          - curl
+          - git
+          - vim
+        state: present
+        update_cache: true
+        cache_valid_time: 3600
+
+    - name: Створити каталог для проєктів
+      ansible.builtin.file:
+        path: "{{ local_home }}/projects"
+        state: directory
+        mode: "0755"
+
+    - name: Показати, від чиїх імені працює Ansible
+      ansible.builtin.debug:
+        msg: "Користувач: {{ local_user }}, домашній каталог: {{ local_home }}"
