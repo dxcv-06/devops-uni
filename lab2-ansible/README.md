@@ -1,4 +1,4 @@
-# Лабораторна робота 2 — налаштування локальної ОС Linux за допомогою Ansible
+# Лабораторна робота 2 - налаштування локальної ОС Linux за допомогою Ansible
 
 Курс DevOps, ХНУРЕ. Виконав: Ткачов Данило, група ІСТ-23-1.
 
@@ -41,7 +41,7 @@ lab2-ansible/                   # = ~/ansible-local
 | 5.1 | hostname `ws-tkachov` + `127.0.1.1` у `/etc/hosts`, часовий пояс Europe/Kyiv, локаль uk_UA.UTF-8 | `hostname`, `lineinfile`, `community.general.timezone`, `community.general.locale_gen` | так |
 | 5.2 | `upgrade: safe`, `base_packages` однією задачею, видалення telnet/ftp, служба unattended-upgrades | `apt`, `service` | так |
 | 5.3 | `~/.ssh` (0700), ключ `id_ed25519` (не перезаписується), `~/.ssh/config` (0600), публічний ключ через `register` + `debug` | `community.crypto.openssh_keypair`, `template` | ні |
-| 5.4 | nginx, вимкнений сайт default, `/var/www/dev` (власник — користувач), сайт dev на `127.0.0.1:8080`, handler `Reload nginx`, перевірка `uri` (200) | `apt`, `file`, `template`, `service`, `uri` | так |
+| 5.4 | nginx, вимкнений сайт default, `/var/www/dev` (власник - користувач), сайт dev на `127.0.0.1:8080`, handler `Reload nginx`, перевірка `uri` (200) | `apt`, `file`, `template`, `service`, `uri` | так |
 | 5.5 | каталоги `projects`, `bin`, `backups`; git `user.name`, `user.email`, `init.defaultBranch` | `file` + `loop`, `community.general.git_config` | ні |
 | 5.6 | аліаси `ll`, `gs`, `update` у `~/.bash_aliases` | `template` | ні |
 | 5.7 | `~/bin/backup-home.sh` (архів `~/projects` у `~/backups`, зберігає 7 останніх), cron щодня о 18:00 | `template`, `cron` | ні |
@@ -50,14 +50,14 @@ lab2-ansible/                   # = ~/ansible-local
 Задачі змінюють систему з `become: true` лише там, де це потрібно, тому файли в домашньому
 каталозі належать користувачу, а не root.
 
-**Примітка до 5.5–5.8.** У тексті методички розписано лише задачі 5.1–5.4, хоча завдання згадує
-«5.1–5.8». Тому 5.5–5.7 виконано за змінними (`dev_dirs`, `shell_aliases`, `git_user_*`) і
-шаблонами (`bash_aliases.j2`, `backup-home.sh.j2`) з наведеної структури проєкту, а 5.8 — за
+**Примітка до 5.5-5.8.** У тексті методички розписано лише задачі 5.1-5.4, хоча завдання згадує
+«5.1-5.8». Тому 5.5-5.7 виконано за змінними (`dev_dirs`, `shell_aliases`, `git_user_*`) і
+шаблонами (`bash_aliases.j2`, `backup-home.sh.j2`) з наведеної структури проєкту, а 5.8 - за
 перевіркою `sudo ufw status`, яку методичка пропонує записати в `before.txt`.
 
 **Особливість WSL.** WSL при кожному запуску перезаписує hostname і `/etc/hosts`, тому в 5.1 є
 додаткова задача: вона записує `hostname` і `generateHosts = false` у `/etc/wsl.conf` (лише якщо
-ядро — WSL). Після перезапуску WSL ім'я `ws-tkachov` зберігається.
+ядро - WSL). Після перезапуску WSL ім'я `ws-tkachov` зберігається.
 
 ## Запуск
 
@@ -96,7 +96,7 @@ ansible [core 2.21.5]
 ### PLAY RECAP: перший і повторний запуск
 
 Після кожної задачі playbook запускався двічі і робився коміт (`git log` у цій теці). Повний вивід
-кожного запуску — у [`docs/runs/`](docs/runs/).
+кожного запуску - у [`docs/runs/`](docs/runs/).
 
 | Етап | Перший запуск | Повторний запуск |
 |---|---|---|
@@ -105,10 +105,10 @@ ansible [core 2.21.5]
 | 5.2 | ok=13 changed=2 | ok=13 **changed=0** |
 | 5.3 | ok=17 changed=3 | ok=17 **changed=0** |
 | 5.4 | ok=27 changed=7 | ok=26 **changed=0** |
-| 5.5–5.7 | ok=31 changed=5 | ok=31 **changed=0** |
+| 5.5-5.7 | ok=31 changed=5 | ok=31 **changed=0** |
 | 5.8 | ok=34 changed=2 | ok=34 **changed=0** |
 
-У всіх етапах `failed=0`, а повторний запуск нічого не змінює — playbook ідемпотентний. На етапі 5.4
+У всіх етапах `failed=0`, а повторний запуск нічого не змінює - playbook ідемпотентний. На етапі 5.4
 у першому запуску на одну задачу більше (ok=27), бо спрацював handler `Reload nginx`; у повторному
 запуску конфігурація не змінювалась і handler не викликався.
 

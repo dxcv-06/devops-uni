@@ -1,8 +1,8 @@
-# Лабораторна робота 3 — Continuous Integration на прикладі GitHub Actions
+# Лабораторна робота 3 - Continuous Integration на прикладі GitHub Actions
 
 Курс DevOps, ХНУРЕ. Виконав: Ткачов Данило, група ІСТ-23-1.
 
-Невеликий веб-застосунок на Python (Flask) — конвертер температур — з тестами, `Dockerfile`
+Невеликий веб-застосунок на Python (Flask) - конвертер температур - з тестами, `Dockerfile`
 і CI-сценарієм GitHub Actions, який при кожному push у `main` запускає тести, збирає
 Docker-образ і завантажує його на Docker Hub.
 
@@ -15,7 +15,7 @@ Docker-образ і завантажує його на Docker Hub.
 |---|---|
 | `app.py` | Flask-застосунок |
 | `test_app.py` | тести (pytest) |
-| `requirements.txt` | залежності застосунку (Flask) — ставляться в Docker-образ |
+| `requirements.txt` | залежності застосунку (Flask) - ставляться в Docker-образ |
 | `requirements-dev.txt` | залежності для розробки і CI (requirements.txt + pytest) |
 | `Dockerfile` | опис Docker-образу |
 | `.dockerignore` | файли, які не потрапляють в образ |
@@ -26,11 +26,11 @@ Docker-образ і завантажує його на Docker Hub.
 | Маршрут | Відповідь |
 |---|---|
 | `GET /` | HTML-сторінка з посиланнями на приклади |
-| `GET /health` | `{"status": "ok"}` — перевірка, що сервіс працює |
+| `GET /health` | `{"status": "ok"}` - перевірка, що сервіс працює |
 | `GET /api/convert?celsius=25` | `{"celsius": 25.0, "fahrenheit": 77.0}` |
 | `GET /api/convert?fahrenheit=100` | `{"celsius": 37.78, "fahrenheit": 100.0}` |
 
-Якщо параметр не число або передано не рівно один параметр — відповідь `400` з описом помилки.
+Якщо параметр не число або передано не рівно один параметр - відповідь `400` з описом помилки.
 
 ## Локальний запуск без Docker
 
@@ -81,9 +81,9 @@ $ curl -s http://localhost:5000/api/convert?celsius=abc
 
 Як і в прикладі, образ будується на основі офіційного образу Python:
 
-1. `FROM python:3.12-slim` — базовий образ;
-2. `WORKDIR /app` — робоча директорія;
-3. спочатку копіюється `requirements.txt` і ставляться залежності — цей шар кешується
+1. `FROM python:3.12-slim` - базовий образ;
+2. `WORKDIR /app` - робоча директорія;
+3. спочатку копіюється `requirements.txt` і ставляться залежності - цей шар кешується
    і не перебудовується, якщо змінився лише код;
 4. копіюється `app.py`;
 5. створюється звичайний користувач `appuser`, застосунок запускається не від root;
@@ -110,22 +110,22 @@ appuser
 ## CI-сценарій `.github/workflows/lab3-ci.yml`
 
 Запускається при `push` і `pull_request` у гілку `main`, а також вручну (`workflow_dispatch`).
-Сценарій лежить у корені репозиторію (GitHub запускає workflow лише з `.github/workflows/`), тому має фільтр `paths` — спрацьовує лише на зміни в `lab3-ci/` — і виконує команди в підтеці `lab3-ci` (`working-directory`, для Docker — `context: lab3-ci`).
+Сценарій лежить у корені репозиторію (GitHub запускає workflow лише з `.github/workflows/`), тому має фільтр `paths` - спрацьовує лише на зміни в `lab3-ci/` - і виконує команди в підтеці `lab3-ci` (`working-directory`, для Docker - `context: lab3-ci`).
 
 Складається з двох job:
 
-1. **`test`** — checkout коду, встановлення Python 3.12, встановлення залежностей
+1. **`test`** - checkout коду, встановлення Python 3.12, встановлення залежностей
    з `requirements-dev.txt`, запуск `pytest -v`.
-2. **`build-and-push`** — виконується тільки якщо `test` пройшов успішно (`needs: test`) і це не
+2. **`build-and-push`** - виконується тільки якщо `test` пройшов успішно (`needs: test`) і це не
    pull request:
-   - `docker/login-action` — вхід на Docker Hub з секретами `DOCKERHUB_USERNAME` і `DOCKERHUB_TOKEN`;
-   - `docker/setup-buildx-action` — налаштування Docker Buildx;
-   - `docker/build-push-action` — збірка образу з `Dockerfile` і push на Docker Hub з двома тегами:
+   - `docker/login-action` - вхід на Docker Hub з секретами `DOCKERHUB_USERNAME` і `DOCKERHUB_TOKEN`;
+   - `docker/setup-buildx-action` - налаштування Docker Buildx;
+   - `docker/build-push-action` - збірка образу з `Dockerfile` і push на Docker Hub з двома тегами:
      `<логін>/devops-lab3-ci:latest` і `<логін>/devops-lab3-ci:<sha коміту>`.
 
 Відмінності від прикладу `dandrushko/python-lab`:
 
-- додано окремий job з тестами — образ не збирається, якщо тести впали;
+- додано окремий job з тестами - образ не збирається, якщо тести впали;
 - образ отримує ще тег з SHA коміту, щоб можна було знайти образ конкретної версії;
 - секрети беруться з репозиторію (Settings → Secrets and variables → Actions), тому рядок
   `environment: CI` з прикладу не потрібен;
